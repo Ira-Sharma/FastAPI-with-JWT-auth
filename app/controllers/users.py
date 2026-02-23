@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -16,8 +16,41 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     return users.create_user(db, user)
 
 
+# @router.get("/", response_model=List[User])
+# def read_users(request: Request, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    
+#     if not request.headers.get("Auth"):
+#         return {}
+    
+#     return users.get_users(db, skip, limit)
+# @router.get("/")
+# def read_users(request: Request):
+#     user = request.state.user
+#     return {"user": user}
+
+# @router.get("/", response_model=List[User])
+# def read_users(
+#     skip: int = 0,
+#     limit: int = 100,
+#     db: Session = Depends(get_db),
+#     current_user: User = Depends(get_current_user)
+# ):
+#     return users.get_users(db, skip, limit)
+
+
 @router.get("/", response_model=List[User])
-def read_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def read_users(
+    request: Request,
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+):
+    current_user = request.state.user
+
+    # Correct key for user ID
+    user_id = current_user.get("sub")
+    print("Request made by user ID:", user_id)
+
     return users.get_users(db, skip, limit)
 
 
@@ -70,6 +103,22 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         "token_type": "bearer"
         
     }
+    
+# @router.post("/login")
+# def login(user_data: LoginSchema, db: Session = Depends(get_db)):
+
+#     user = authenticate_user(db, user_data.email, user_data.password)
+#     if not user:
+#         raise HTTPException(status_code=401, detail="Invalid credentials")
+
+#     access_token = create_access_token(
+#         data={"sub": str(user.id)}
+#     )
+
+#     return {
+#         "access_token": access_token,
+#         "token_type": "bearer"
+#     }
 
 
 @router.get("/users/me")

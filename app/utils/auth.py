@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.users import User
 from jose import jwt, JWTError
-from app.utils.security import ALGORITHM, SECRET_KEY
+from app.config import ALGORITHM, SECRET_KEY
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -30,3 +30,7 @@ def get_current_user(
         raise credentials_exception
 
     return user
+
+
+
+

@@ -9,14 +9,14 @@ from app.config import ALGORITHM, SECRET_KEY
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
-def hash_password(password: str) -> str:
+def hash_password(password: str):
     return pwd_context.hash(password)
 
 def verify_password(plain_password: str, hashed_password: str):
     return pwd_context.verify(plain_password, hashed_password)
 
 def create_access_token(user):
-    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=60)
 
     payload = {
         "sub": str(user.id),
