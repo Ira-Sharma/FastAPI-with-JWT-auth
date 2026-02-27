@@ -7,26 +7,37 @@ from app.models.openai_chat import Conversation, Message
 from app.schemas.openai_chat import ChatRequest, ChatResponse
 import uuid
 from openai import OpenAI
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, AIMessage
 
 
 
 router = APIRouter()
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-class AskRequest(BaseModel):
-    question: str
 
-@router.post("/ask")
-def ask(data: AskRequest):
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "user", "content": data.question}
-        ]
-    )
+llm = ChatOpenAI(
+    model="gpt-4o-mini",
+    api_key=os.getenv("OPENAI_API_KEY")
+)
+
+#######################################################################
+# router = APIRouter()
+# client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# class AskRequest(BaseModel):
+#     question: str
+
+# @router.post("/ask")
+# def ask(data: AskRequest):
+#     response = client.chat.completions.create(
+#         model="gpt-4o-mini",
+#         messages=[
+#             {"role": "user", "content": data.question}
+#         ]
+#     )
     
-    return {"answer": response.choices[0].message.content}
-
+#     return {"answer": response.choices[0].message.content}
+###############################################################################
 
 
 
@@ -47,10 +58,13 @@ def chat(payload: ChatRequest, db: Session = Depends(get_db)):
     # If not exists → create new conversation
     if not conversation:
         conv_id = str(uuid.uuid4())
-        conversation = Conversation(id=conv_id)
+        conversation = Conversation(
+            id=conv_id,
+            type=conv_type
+        )
         db.add(conversation)
         db.commit()
-        db.refresh(conversation)
+        # db.refresh(conversation)
 
     # Save user message
     user_msg = Message(
@@ -61,23 +75,45 @@ def chat(payload: ChatRequest, db: Session = Depends(get_db)):
     db.add(user_msg)
     db.commit()
 
-    # Fetch full history
+    conv_type = payload.type or "openai"
+
+
+
     history = db.query(Message).filter(
-        Message.conversation_id == conv_id
-    ).order_by(Message.created_at).all()
+    Message.conversation_id == conv_id).order_by(Message.created_at.desc()).limit(10).all()
+    history = list(reversed(history)) # Reverse so it becomes chronological again
+    
+    
+    # formatted_history = [
+    #     {"role": msg.role, "content": msg.content}
+    #     for msg in history
+    # ]
+    
+##### With Langchain
+    formatted_messages = []
 
-    formatted_history = [
-        {"role": msg.role, "content": msg.content}
-        for msg in history
-    ]
-
+    for msg in history:
+        if msg.role == "user":
+            formatted_messages.append(HumanMessage(content=msg.content))
+        elif msg.role == "assistant":
+            formatted_messages.append(AIMessage(content=msg.content))
+            
+            
+  #######################################################################          
+            
     # Call OpenAI
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=formatted_history
-    )
+    # response = client.chat.completions.create(
+    #     model="gpt-4o-mini",
+    #     messages=formatted_history
+    # )
 
-    answer = response.choices[0].message.content
+    # answer = response.choices[0].message.content
+    
+  ####################################################################  
+    
+    # Call Langchain LLM
+    response = llm.invoke(formatted_messages)
+    answer = response.content
 
     # Save assistant message
     assistant_msg = Message(

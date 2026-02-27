@@ -121,6 +121,6 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 #     }
 
 
-@router.get("/users/me")
-def read_users_me(current_user: User = Depends(get_current_user)):
-    return current_user
+# @router.get("/users/me")
+# def read_users_me(current_user: User = Depends(get_current_user)):
+#     return current_user

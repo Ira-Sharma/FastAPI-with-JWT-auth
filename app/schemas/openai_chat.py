@@ -9,8 +9,9 @@ from typing import Optional
 
 
 class ChatRequest(BaseModel):
-    conv_id: Optional[str] = None
     question: str
+    conv_id: Optional[str] = None
+    type: Optional[str] = "openai"
 
 
 class ChatResponse(BaseModel):

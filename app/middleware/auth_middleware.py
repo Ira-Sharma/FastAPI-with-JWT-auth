@@ -6,12 +6,20 @@ from app.config import SECRET_KEY , ALGORITHM
 
 class AuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        public_paths = [
+        public_paths = ["/", "/openapi.json",
             "/api/users/login",
             "/docs",
             "/api/openai/ask",
             "/docs/oauth2-redirect",
-            "/api/openai/chat"
+            "/api/openai/chat",
+            "/api/agent/summary",
+            "/api/agent/keywords",
+            "/api/agent/news/stream",
+            "/api/agent/math",
+            "/api/agent/smart/stream",
+            "/api/agent/math/graph",
+            "/api/users/"
+            
         ]
 
         if any(request.url.path.startswith(path) for path in public_paths):
