@@ -12,6 +12,7 @@ class Conversation(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     type       = Column(String, default="openai")   # openai | news_math
     user_id    = Column(Integer, ForeignKey("users.id"), nullable=True)  # ← Integer FK to users.id
+    title      = Column(String, nullable=True)  
 
     messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
 

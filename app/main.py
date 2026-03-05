@@ -1,6 +1,5 @@
 
 from fastapi import FastAPI
-from app.controllers import users
 from app.database import engine, Base
 from app.middleware.auth_middleware import AuthMiddleware
 from app.router import api_router
@@ -12,7 +11,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
